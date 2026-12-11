@@ -1,0 +1,10 @@
+/* ChromiumOS offline cache. Bump VERSION when you change any file so every device updates. */
+const VERSION='cos-3.1';
+const SHELL=["./", "index.html", "manifest.json", "vendor/three.min.js", "vendor/html2canvas.min.js", "img/chrome.png", "img/wallpaper.jpg", "img/icon-192.png", "img/icon-512.png", "img/icon-maskable.png", "games/2048.html", "games/aim.html", "games/airhockey.html", "games/arena.html", "games/blockdrop.html", "games/bricks.html", "games/chess.html", "games/common.css", "games/common.js", "games/cubeland.html", "games/echo.html", "games/five.html", "games/flap.html", "games/four.html", "games/gems.html", "games/invaders.html", "games/lights.html", "games/memory.html", "games/mines.html", "games/obby.html", "games/pong.html", "games/racer.html", "games/rocks.html", "games/runner.html", "games/skyhop.html", "games/snake.html", "games/solitaire.html", "games/stack.html", "games/sudoku.html", "games/ttt.html", "games/typing.html", "games/whack.html"];
+const CDN=[];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL).then(()=>Promise.all(CDN.map(u=>fetch(u,{mode:'no-cors'}).then(r=>c.put(u,r)).catch(()=>{})))) ).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
+ if(/\/(ping|speed)\.txt$/.test(u.pathname))return; /* network tests must hit the network */
+ if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));return}
+ e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok||r.type==='opaque'){const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp))}return r})))});
